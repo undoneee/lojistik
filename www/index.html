@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ticari Araç Çağır</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="description" content="Ticari araç çağırma ve yük verme uygulaması">
+    <meta name="theme-color" content="#007bff">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Ticari Araç">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="msapplication-TileColor" content="#007bff">
+    <meta name="msapplication-tap-highlight" content="no">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- Apple Touch Icons -->
+    <link rel="apple-touch-icon" href="/icons/icon-152x152.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="/icons/icon-152x152.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/icon-180x180.png">
+    <link rel="apple-touch-icon" sizes="167x167" href="/icons/icon-167x167.png">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/icons/icon-16x16.png">
+    
+    <!-- Preload critical resources -->
+    <link rel="preload" href="style.css" as="style">
+    <link rel="preload" href="script.js" as="script">
+    <link rel="dns-prefetch" href="//cdnjs.cloudflare.com">
+    <link rel="dns-prefetch" href="//fonts.googleapis.com">
+    <link rel="dns-prefetch" href="//unpkg.com">
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" media="print" onload="this.media='all'">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+</head>
+<body>
+
+
+    <!-- Header -->
+    <div class="header">
+        <button class="back-btn">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+        <div class="search-container">
+            <i class="fas fa-map-marker-alt"></i>
+            <input type="text" class="search-input" id="searchInput" placeholder="Adres ara..." autocomplete="off">
+            <div class="search-suggestions" id="searchSuggestions"></div>
+        </div>
+        <button class="menu-btn" id="menuBtn">
+            <i class="fas fa-bars"></i>
+            <span class="notification-badge">4</span>
+        </button>
+    </div>
+
+    <!-- Dropdown Menu - En üstte olacak -->
+    <div class="dropdown-menu" id="dropdownMenu">
+        <div class="dropdown-items">
+            <div class="dropdown-item">
+                <i class="fas fa-history"></i>
+                <span>Yük Geçmişleri</span>
+            </div>
+            <div class="dropdown-item">
+                <i class="fas fa-gift"></i>
+                <span>Davet Et, Kazan</span>
+            </div>
+            <div class="dropdown-item">
+                <i class="fas fa-play-circle"></i>
+                <span>Yük Taşımak İstiyorum</span>
+            </div>
+            <div class="dropdown-item">
+                <i class="fas fa-question-circle"></i>
+                <span>Sıkça Sorulan Sorular</span>
+            </div>
+            <div class="dropdown-item">
+                <i class="fas fa-cog"></i>
+                <span>Ayarlar</span>
+            </div>
+        </div>
+    </div>
+    </div>
+
+
+
+    <!-- Map Container -->
+    <div class="map-container">
+        <div class="map" id="map">
+            <!-- Google Maps will be loaded here -->
+        </div>
+        
+        <!-- Location Center Button -->
+        <div class="location-center-btn" onclick="centerOnUser()">
+            <i class="fas fa-crosshairs"></i>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+        <div class="action-section">
+            <button class="action-btn primary-btn" id="callVehicleBtn">
+                <i class="fas fa-truck"></i>
+                Ticari Araç Çağır!
+            </button>
+        </div>
+    </div>
+
+    <!-- Vehicle Selection Modal -->
+    <div class="vehicle-modal" id="vehicleModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Araç Tipi Seçin</h3>
+                <button class="modal-close" id="modalClose">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="vehicle-options">
+                <div class="vehicle-option" data-vehicle="kamyonet">
+                    <div class="vehicle-icon">
+                        <i class="fas fa-truck"></i>
+                    </div>
+                    <div class="vehicle-info">
+                        <h4>Kamyonet</h4>
+                        <p>1-2 ton yük kapasitesi</p>
+                        <span class="price">₺50-80</span>
+                    </div>
+                </div>
+                <div class="vehicle-option" data-vehicle="kamyon">
+                    <div class="vehicle-icon">
+                        <i class="fas fa-truck-moving"></i>
+                    </div>
+                    <div class="vehicle-info">
+                        <h4>Kamyon</h4>
+                        <p>5-10 ton yük kapasitesi</p>
+                        <span class="price">₺120-200</span>
+                    </div>
+                </div>
+                <div class="vehicle-option" data-vehicle="tir">
+                    <div class="vehicle-icon">
+                        <i class="fas fa-truck-loading"></i>
+                    </div>
+                    <div class="vehicle-info">
+                        <h4>TIR</h4>
+                        <p>20+ ton yük kapasitesi</p>
+                        <span class="price">₺300-500</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="cancelBtn">İptal</button>
+                <button class="btn-primary" id="confirmBtn">Araç Çağır</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Yük Geçmişleri Modal -->
+    <div class="history-modal" id="historyModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Yük Geçmişleri</h3>
+                <button class="modal-close" id="historyModalClose">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="history-content">
+                <div class="history-filters">
+                    <button class="filter-btn active" data-filter="all">Tümü</button>
+                    <button class="filter-btn" data-filter="completed">Tamamlanan</button>
+                    <button class="filter-btn" data-filter="cancelled">İptal Edilen</button>
+                </div>
+                <div class="history-list" id="historyList">
+                    <!-- Yük geçmişleri buraya yüklenecek -->
+                    <div class="history-item">
+                        <div class="history-icon">
+                            <i class="fas fa-truck"></i>
+                        </div>
+                        <div class="history-details">
+                            <h4>Konyaaltı → Lara</h4>
+                            <p>Kamyonet • 15.08.2024</p>
+                            <span class="status completed">Tamamlandı</span>
+                        </div>
+                        <div class="history-price">
+                            <span>₺75</span>
+                        </div>
+                    </div>
+                    <div class="history-item">
+                        <div class="history-icon">
+                            <i class="fas fa-truck-moving"></i>
+                        </div>
+                        <div class="history-details">
+                            <h4>Antalya → İstanbul</h4>
+                            <p>Kamyon • 10.08.2024</p>
+                            <span class="status cancelled">İptal Edildi</span>
+                        </div>
+                        <div class="history-price">
+                            <span>₺180</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Davet Et, Kazan Modal -->
+    <div class="referral-modal" id="referralModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Davet Et, Kazan</h3>
+                <button class="modal-close" id="referralModalClose">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="referral-content">
+                <div class="referral-info">
+                    <div class="referral-icon">
+                        <i class="fas fa-gift"></i>
+                    </div>
+                    <h4>Arkadaşlarını Davet Et</h4>
+                    <p>Her davet ettiğin arkadaş için <strong>₺25</strong> kazan!</p>
+                </div>
+                <div class="referral-stats">
+                    <div class="stat-item">
+                        <span class="stat-number">0</span>
+                        <span class="stat-label">Davet Edilen</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">₺0</span>
+                        <span class="stat-label">Kazanılan</span>
+                    </div>
+                </div>
+                <div class="referral-code">
+                    <label>Davet Kodun:</label>
+                    <div class="code-display">
+                        <span id="referralCode">ABC123</span>
+                        <button class="copy-btn" id="copyReferralCode">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="referral-share">
+                    <h5>Paylaş:</h5>
+                    <div class="share-buttons">
+                        <button class="share-btn whatsapp">
+                            <i class="fab fa-whatsapp"></i>
+                            WhatsApp
+                        </button>
+                        <button class="share-btn telegram">
+                            <i class="fab fa-telegram"></i>
+                            Telegram
+                        </button>
+                        <button class="share-btn sms">
+                            <i class="fas fa-sms"></i>
+                            SMS
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Yük Taşımak İstiyorum Modal -->
+    <div class="driver-modal" id="driverModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Yük Taşımak İstiyorum</h3>
+                <button class="modal-close" id="driverModalClose">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="driver-content">
+                <div class="driver-info">
+                    <div class="driver-icon">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <h4>Sürücü Ol</h4>
+                    <p>Kendi aracınla para kazan, esnek çalışma saatleri!</p>
+                </div>
+                <div class="driver-requirements">
+                    <h5>Gereksinimler:</h5>
+                    <ul>
+                        <li><i class="fas fa-check"></i> Geçerli ehliyet</li>
+                        <li><i class="fas fa-check"></i> Temiz sabıka kaydı</li>
+                        <li><i class="fas fa-check"></i> Araç sigortası</li>
+                        <li><i class="fas fa-check"></i> 21 yaş üzeri</li>
+                    </ul>
+                </div>
+                <div class="driver-earnings">
+                    <h5>Kazanç Potansiyeli:</h5>
+                    <div class="earnings-grid">
+                        <div class="earning-item">
+                            <span class="earning-amount">₺200-400</span>
+                            <span class="earning-label">Günlük</span>
+                        </div>
+                        <div class="earning-item">
+                            <span class="earning-amount">₺1,500-3,000</span>
+                            <span class="earning-label">Haftalık</span>
+                        </div>
+                        <div class="earning-item">
+                            <span class="earning-amount">₺6,000-12,000</span>
+                            <span class="earning-label">Aylık</span>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn-primary" id="becomeDriverBtn">
+                    <i class="fas fa-user-plus"></i>
+                    Sürücü Ol
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sıkça Sorulan Sorular Modal -->
+    <div class="faq-modal" id="faqModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Sıkça Sorulan Sorular</h3>
+                <button class="modal-close" id="faqModalClose">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="faq-content">
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <span>Nasıl araç çağırabilirim?</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Ana sayfada "Ticari Araç Çağır" butonuna tıklayın, araç tipini seçin ve konumunuzu belirtin. Sürücü en kısa sürede size ulaşacaktır.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <span>Fiyatlar nasıl hesaplanır?</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Fiyatlar mesafe, araç tipi ve yük ağırlığına göre hesaplanır. Uygulama size önceden tahmini fiyat gösterir.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <span>Ödeme nasıl yapılır?</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Nakit, kredi kartı veya uygulama üzerinden ödeme yapabilirsiniz. Güvenli ödeme seçenekleri sunuyoruz.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <span>İptal edebilir miyim?</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Evet, sürücü yola çıkmadan önce ücretsiz iptal edebilirsiniz. Sürücü yola çıktıktan sonra iptal ücreti uygulanabilir.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <span>Sürücü güvenliği nasıl sağlanır?</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Tüm sürücülerimiz kimlik doğrulamasından geçer, araçları sigortalıdır ve sürekli takip edilir.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ayarlar Modal -->
+    <div class="settings-modal" id="settingsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Ayarlar</h3>
+                <button class="modal-close" id="settingsModalClose">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="settings-content">
+                <div class="settings-section">
+                    <h4>Hesap</h4>
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <span>Ad Soyad</span>
+                            <span class="setting-value" id="userName">Kullanıcı Adı</span>
+                        </div>
+                        <button class="edit-btn">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                    </div>
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <span>E-posta</span>
+                            <span class="setting-value" id="userEmail">kullanici@email.com</span>
+                        </div>
+                        <button class="edit-btn">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                    </div>
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <span>Telefon</span>
+                            <span class="setting-value" id="userPhone">+90 555 123 4567</span>
+                        </div>
+                        <button class="edit-btn">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="settings-section">
+                    <h4>Bildirimler</h4>
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <span>Push Bildirimleri</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="pushNotifications" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <span>SMS Bildirimleri</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="smsNotifications">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+                <div class="settings-section">
+                    <h4>Uygulama</h4>
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <span>Karanlık Tema</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="darkMode">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <span>Otomatik Konum</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="autoLocation" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+                <div class="settings-actions">
+                    <button class="btn-secondary" id="logoutBtn">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Çıkış Yap
+                    </button>
+                    <button class="btn-danger" id="deleteAccountBtn">
+                        <i class="fas fa-trash"></i>
+                        Hesabı Sil
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+        <div class="nav-item">
+            <i class="fas fa-car"></i>
+            <span>Martı</span>
+        </div>
+        <div class="nav-item active">
+            <i class="fas fa-truck"></i>
+            <span>Martı Lojistik</span>
+        </div>
+        <div class="nav-item">
+            <i class="fas fa-taxi"></i>
+            <span>TAKSİ</span>
+        </div>
+    </div>
+
+
+
+    <!-- Overlay for side menu -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Login Modal -->
+    <div class="login-modal" id="loginModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Giriş Yap</h3>
+                <button class="modal-close" id="loginModalClose">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="login-form">
+                <div class="form-group">
+                    <label for="loginEmail">Email</label>
+                    <input type="email" id="loginEmail" placeholder="Email adresiniz" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Şifre</label>
+                    <input type="password" id="loginPassword" placeholder="Şifreniz" required>
+                </div>
+                <button class="btn-primary" id="loginBtn">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Giriş Yap
+                </button>
+                <div class="form-footer">
+                    <span>Hesabınız yok mu? </span>
+                    <a href="#" id="showRegister">Kayıt Ol</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div class="register-modal" id="registerModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Kayıt Ol</h3>
+                <button class="modal-close" id="registerModalClose">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="register-form">
+                <div class="form-group">
+                    <label for="registerName">Ad Soyad</label>
+                    <input type="text" id="registerName" placeholder="Adınız ve soyadınız" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerEmail">Email</label>
+                    <input type="email" id="registerEmail" placeholder="Email adresiniz" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerPhone">Telefon</label>
+                    <input type="tel" id="registerPhone" placeholder="Telefon numaranız" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerPassword">Şifre</label>
+                    <input type="password" id="registerPassword" placeholder="Şifreniz (en az 6 karakter)" required>
+                </div>
+                <button class="btn-primary" id="registerBtn">
+                    <i class="fas fa-user-plus"></i>
+                    Kayıt Ol
+                </button>
+                <div class="form-footer">
+                    <span>Zaten hesabınız var mı? </span>
+                    <a href="#" id="showLogin">Giriş Yap</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Install Prompt -->
+    <div class="install-prompt" id="installPrompt">
+        <div class="install-content">
+            <i class="fas fa-download"></i>
+            <span>Uygulamayı ana ekrana ekleyin</span>
+            <button class="install-btn" id="installBtn">Yükle</button>
+            <button class="install-close" id="installClose">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Offline Indicator -->
+    <div class="offline-indicator" id="offlineIndicator">
+        <i class="fas fa-wifi-slash"></i>
+        <span>İnternet bağlantısı yok</span>
+    </div>
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" media="print" onload="this.media='all'" />
+    
+    <!-- Leaflet JavaScript -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+    <script src="api.js" defer></script>
+    <script src="script.js" defer></script>
+    <script src="pwa.js" defer></script>
+</body>
+</html> 

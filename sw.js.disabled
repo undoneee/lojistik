@@ -1,0 +1,252 @@
+// Service Worker - Martı Lojistik PWA
+const CACHE_NAME = 'marti-lojistik-v1.0.1';
+const STATIC_CACHE = 'static-v1.0.1';
+const DYNAMIC_CACHE = 'dynamic-v1.0.1';
+
+// Cache edilecek dosyalar (versioned)
+const urlsToCache = [
+    './',
+    './index.html?v=1.0.1',
+    './style.css?v=1.0.1',
+    './script.js?v=1.0.1',
+    './pwa.js?v=1.0.1',
+    './api.js?v=1.0.1',
+    './manifest.json?v=1.0.1',
+    './icons/favicon-196.png?v=1.0.1',
+    './icons/apple-icon-180.png?v=1.0.1',
+    './icons/manifest-icon-192.maskable.png?v=1.0.1',
+    './icons/manifest-icon-512.maskable.png?v=1.0.1',
+    'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
+    'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
+    'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css'
+];
+
+// Service Worker Install
+self.addEventListener('install', function(event) {
+    console.log('🔧 Service Worker yükleniyor... v1.0.1');
+    
+    event.waitUntil(
+        caches.open(STATIC_CACHE)
+            .then(function(cache) {
+                console.log('📦 Cache açıldı');
+                return cache.addAll(urlsToCache);
+            })
+            .then(function() {
+                console.log('✅ Tüm dosyalar cache edildi');
+                return self.skipWaiting();
+            })
+            .catch(function(error) {
+                console.error('❌ Cache hatası:', error);
+            })
+    );
+});
+
+// Service Worker Activate
+self.addEventListener('activate', function(event) {
+    console.log('🚀 Service Worker aktifleştiriliyor... v1.0.1');
+    
+    event.waitUntil(
+        caches.keys().then(function(cacheNames) {
+            return Promise.all(
+                cacheNames.map(function(cacheName) {
+                    // Eski cache'leri temizle
+                    if (cacheName !== STATIC_CACHE && cacheName !== DYNAMIC_CACHE) {
+                        console.log('🗑️ Eski cache siliniyor:', cacheName);
+                        return caches.delete(cacheName);
+                    }
+                })
+            );
+        }).then(function() {
+            console.log('✅ Service Worker aktif');
+            return self.clients.claim();
+        })
+    );
+});
+
+// Fetch Event - Network requests with aggressive cache busting
+self.addEventListener('fetch', function(event) {
+    const requestUrl = new URL(event.request.url);
+    
+    // Sadece GET isteklerini cache et
+    if (event.request.method !== 'GET') {
+        return;
+    }
+    
+    // Ana sayfa için - always fetch fresh
+    if (requestUrl.pathname === '/' || requestUrl.pathname.endsWith('/taksi-app/')) {
+        event.respondWith(
+            fetch(event.request)
+                .then(function(response) {
+                    // Cache the fresh response
+                    const responseToCache = response.clone();
+                    caches.open(STATIC_CACHE).then(function(cache) {
+                        cache.put(event.request, responseToCache);
+                    });
+                    return response;
+                })
+                .catch(function() {
+                    // Fallback to cache if network fails
+                    return caches.match('./index.html?v=1.0.1');
+                })
+        );
+        return;
+    }
+    
+    // Versioned static files - always fetch fresh
+    if (isVersionedStaticAsset(requestUrl)) {
+        event.respondWith(
+            fetch(event.request)
+                .then(function(response) {
+                    if (response.status === 200) {
+                        const responseToCache = response.clone();
+                        caches.open(STATIC_CACHE).then(function(cache) {
+                            cache.put(event.request, responseToCache);
+                        });
+                    }
+                    return response;
+                })
+                .catch(function() {
+                    return caches.match(event.request);
+                })
+        );
+        return;
+    }
+    
+    // Non-versioned static assets - cache first with network fallback
+    if (isStaticAsset(requestUrl)) {
+        event.respondWith(
+            caches.match(event.request)
+                .then(function(response) {
+                    if (response) {
+                        // Return cached version but also update in background
+                        fetch(event.request).then(function(freshResponse) {
+                            if (freshResponse.status === 200) {
+                                const responseToCache = freshResponse.clone();
+                                caches.open(STATIC_CACHE).then(function(cache) {
+                                    cache.put(event.request, responseToCache);
+                                });
+                            }
+                        });
+                        return response;
+                    }
+                    
+                    return fetch(event.request)
+                        .then(function(response) {
+                            if (!response || response.status !== 200 || response.type !== 'basic') {
+                                return response;
+                            }
+                            
+                            const responseToCache = response.clone();
+                            caches.open(STATIC_CACHE).then(function(cache) {
+                                cache.put(event.request, responseToCache);
+                            });
+                            
+                            return response;
+                        });
+                })
+                .catch(function() {
+                    if (event.request.destination === 'document') {
+                        return caches.match('./index.html?v=1.0.1');
+                    }
+                })
+        );
+        return;
+    }
+    
+    // API ve dinamik içerik için - network first
+    event.respondWith(
+        fetch(event.request)
+            .then(function(response) {
+                if (response.status === 200) {
+                    const responseToCache = response.clone();
+                    caches.open(DYNAMIC_CACHE).then(function(cache) {
+                        cache.put(event.request, responseToCache);
+                    });
+                }
+                return response;
+            })
+            .catch(function() {
+                return caches.match(event.request);
+            })
+    );
+});
+
+// Versioned static asset kontrolü
+function isVersionedStaticAsset(url) {
+    return url.search.includes('v=1.0.1') || 
+           url.pathname.includes('style.css') || 
+           url.pathname.includes('script.js') || 
+           url.pathname.includes('api.js') || 
+           url.pathname.includes('pwa.js') ||
+           url.pathname.includes('manifest.json') ||
+           url.pathname.includes('/icons/');
+}
+
+// Statik dosya kontrolü
+function isStaticAsset(url) {
+    const staticExtensions = ['.css', '.js', '.png', '.jpg', '.jpeg', '.gif', '.svg', '.woff', '.woff2', '.ttf'];
+    const staticDomains = ['unpkg.com', 'cdnjs.cloudflare.com'];
+    
+    // Dosya uzantısı kontrolü
+    const hasStaticExtension = staticExtensions.some(ext => url.pathname.endsWith(ext));
+    
+    // CDN kontrolü
+    const isFromCDN = staticDomains.some(domain => url.hostname.includes(domain));
+    
+    return hasStaticExtension || isFromCDN;
+}
+
+// Background Sync (gelecekte kullanım için)
+self.addEventListener('sync', function(event) {
+    if (event.tag === 'background-sync') {
+        console.log('🔄 Background sync çalışıyor');
+        // Offline sırasında yapılan işlemleri burada senkronize et
+    }
+});
+
+// Push Notifications (gelecekte kullanım için)
+self.addEventListener('push', function(event) {
+    if (event.data) {
+        const data = event.data.json();
+        
+        const options = {
+            body: data.body,
+            icon: './icons/manifest-icon-192.maskable.png?v=1.0.1',
+            badge: './icons/favicon-196.png?v=1.0.1',
+            vibrate: [100, 50, 100],
+            data: {
+                dateOfArrival: Date.now(),
+                primaryKey: data.primaryKey
+            },
+            actions: [
+                {
+                    action: 'explore',
+                    title: 'Uygulamayı Aç',
+                    icon: './icons/favicon-196.png?v=1.0.1'
+                },
+                {
+                    action: 'close',
+                    title: 'Kapat',
+                    icon: './icons/favicon-196.png?v=1.0.1'
+                }
+            ]
+        };
+        
+        event.waitUntil(
+            self.registration.showNotification(data.title, options)
+        );
+    }
+});
+
+// Notification Click
+self.addEventListener('notificationclick', function(event) {
+    event.notification.close();
+    
+    if (event.action === 'explore') {
+        event.waitUntil(
+            clients.openWindow('/')
+        );
+    }
+});
+
+console.log('🛠️ Service Worker yüklendi - Martı Lojistik PWA v1.0.1');

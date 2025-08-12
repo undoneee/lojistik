@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Marti Lojistik</string>
+    <string name="title_activity_main">Marti Lojistik</string>
+    <string name="package_name">com.marti.app</string>
+    <string name="custom_url_scheme">com.marti.app</string>
+</resources>

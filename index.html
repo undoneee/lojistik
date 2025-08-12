@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Martı Lojistik - Ticari Araç Çağırma Uygulaması</title>
+    
+    <!-- Enhanced Cache Control Meta Tags -->
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="-1">
+    <meta http-equiv="Surrogate-Control" content="no-store">
+    
+    <!-- Icons -->
+    <link rel="icon" href="icons/favicon-196.png?v=1.0.1" type="image/png">
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Leaflet MarkerCluster CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.Default.css" />
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Custom CSS with versioning -->
+    <link rel="stylesheet" href="style.css?v=1.0.2">
+</head>
+<body>
+    <!-- Landing Screen Overlay -->
+    <div id="landingScreen" class="fixed inset-0 z-[100000] flex flex-col justify-between bg-cover bg-center bg-no-repeat" style="background-color:#00e63a; background-image:url('icons/marti.png');">
+        <div class="flex-1 w-full"></div>
+        <div class="w-full px-5 pb-8 space-y-3">
+            <button id="appleLoginBtn" class="w-full h-12 rounded-full bg-black text-white flex items-center justify-center gap-2 shadow-[0_6px_20px_rgba(0,0,0,0.25)]">
+                <i class="fab fa-apple text-lg"></i>
+                <span class="font-semibold">Apple Hesabı ile Giriş Yap</span>
+            </button>
+            <button id="googleLoginBtn" class="w-full h-12 rounded-full border border-white/70 text-white/90 bg-white/10 backdrop-blur-[2px] flex items-center justify-center gap-2">
+                <span class="bg-white text-[#00c333] font-bold w-6 h-6 rounded-[6px] grid place-items-center">G</span>
+                <span class="font-semibold">Google Hesabı ile Giriş Yap</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- New Mobile Search Bar (hidden on non-map pages) -->
+    <div id="topSearchBar" class="fixed top-0 left-0 right-0 z-30 p-4 pt-8 hidden">
+        <div class="flex items-center justify-between gap-3">
+            <!-- Back Button -->
+            <button id="backBtn" class="w-10 h-10 bg-white rounded-lg shadow-lg flex items-center justify-center text-gray-700 hover:bg-gray-50 transition-colors" aria-label="Geri">
+                <i class="fas fa-arrow-left text-lg"></i>
+            </button>
+            
+            <!-- Search Input -->
+            <div class="flex-1 relative">
+                <div class="bg-white rounded-lg shadow-lg flex items-center px-4 py-3">
+                    <svg class="w-4 h-4 text-gray-500 mr-3" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M12 2C8.134 2 5 5.134 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.866-3.134-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5z"/>
+                    </svg>
+                    <input type="text" 
+                           class="flex-1 border-none outline-none bg-transparent text-gray-700 placeholder-gray-500 text-base"
+                           placeholder="Adres Seç"
+                           id="searchInput"
+                           autocomplete="off">
+                </div>
+                <!-- Address suggestions dropdown -->
+                <div id="searchDropdown" class="absolute left-0 right-0 mt-2 bg-white rounded-xl shadow-2xl border border-gray-100 max-h-64 overflow-auto hidden">
+                    <!-- suggestions injected here -->
+                </div>
+            </div>
+            
+            <!-- Menu Button with Notification Badge -->
+            <button class="w-10 h-10 bg-white rounded-lg shadow-lg flex items-center justify-center text-gray-700 hover:bg-gray-50 transition-colors relative" id="menuBtn">
+                <i class="fas fa-bars text-lg transition-transform duration-200" id="menuIcon"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Dropdown Menu -->
+    <div class="fixed top-16 right-4 z-50 bg-white/90 backdrop-blur-md rounded-2xl shadow-2xl opacity-0 invisible transform -translate-y-2 transition-all duration-200 border border-gray-100 w-64" id="dropdownMenu" role="menu" aria-hidden="true">
+        <div class="absolute -top-2 right-6 w-4 h-4 bg-white/90 backdrop-blur-md transform rotate-45 shadow-lg border-l border-t border-gray-100"></div>
+        <div class="px-3 py-2">
+            <div class="px-3 py-2 text-[10px] uppercase tracking-wide text-gray-500">Hızlı İşlemler</div>
+            <button type="button" data-menu-item class="w-full flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-blue-50 focus:bg-blue-50 focus:outline-none transition-colors">
+                <span class="w-7 h-7 rounded-lg bg-blue-100 text-blue-600 grid place-items-center"><i class="fas fa-history text-[12px]"></i></span>
+                <div class="flex-1 text-left">
+                    <div class="text-gray-800 font-medium text-[13px]">Yük Geçmişleri</div>
+                    <div class="text-[11px] text-gray-500">Son işlemlerin</div>
+                </div>
+                <i class="fas fa-chevron-right text-gray-400 text-[10px]"></i>
+            </button>
+            <button type="button" data-menu-item class="w-full flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-blue-50 focus:bg-blue-50 focus:outline-none transition-colors">
+                <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-600 grid place-items-center"><i class="fas fa-gift text-[12px]"></i></span>
+                <div class="flex-1 text-left">
+                    <div class="text-gray-800 font-medium text-[13px]">Davet Et Kazan</div>
+                    <div class="text-[11px] text-gray-500">Arkadaşını getir</div>
+                </div>
+                <span class="text-[10px] px-2 py-[2px] rounded-full bg-emerald-100 text-emerald-700">Yeni</span>
+            </button>
+            <div class="h-px my-2 bg-gray-100"></div>
+            <button type="button" data-menu-item class="w-full flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-blue-50 focus:bg-blue-50 focus:outline-none transition-colors">
+                <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-600 grid place-items-center"><i class="fas fa-truck text-[12px]"></i></span>
+                <div class="flex-1 text-left">
+                    <div class="text-gray-800 font-medium text-[13px]">Yük Taşımak İstiyorum</div>
+                    <div class="text-[11px] text-gray-500">Sürücü başvurusu</div>
+                </div>
+                <i class="fas fa-chevron-right text-gray-400 text-[10px]"></i>
+            </button>
+            <button type="button" data-menu-item class="w-full flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-blue-50 focus:bg-blue-50 focus:outline-none transition-colors">
+                <span class="w-7 h-7 rounded-lg bg-purple-100 text-purple-600 grid place-items-center"><i class="fas fa-question-circle text-[12px]"></i></span>
+                <div class="flex-1 text-left">
+                    <div class="text-gray-800 font-medium text-[13px]">SSS</div>
+                    <div class="text-[11px] text-gray-500">Sık sorulanlar</div>
+                </div>
+                <i class="fas fa-chevron-right text-gray-400 text-[10px]"></i>
+            </button>
+            <button type="button" data-menu-item class="w-full flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-blue-50 focus:bg-blue-50 focus:outline-none transition-colors">
+                <span class="w-7 h-7 rounded-lg bg-gray-100 text-gray-700 grid place-items-center"><i class="fas fa-cog text-[12px]"></i></span>
+                <div class="flex-1 text-left">
+                    <div class="text-gray-800 font-medium text-[13px]">Ayarlar</div>
+                    <div class="text-[11px] text-gray-500">Bildirim, gizlilik</div>
+                </div>
+                <i class="fas fa-chevron-right text-gray-400 text-[10px]"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Pages -->
+    <div id="homePage" class="pt-16 pb-16 px-4">
+        <!-- Modern Header -->
+        <div class="modern-header mb-4">
+            <!-- Profile Avatar -->
+            <div class="profile-avatar">
+                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face&auto=format" alt="Profile" class="avatar-image">
+            </div>
+            
+            <!-- Location Selector -->
+            <div class="location-selector">
+                <svg class="location-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill="#3B82F6"/>
+                </svg>
+                <span class="location-text">İstanbul, Türkiye</span>
+                <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M7 10l5 5 5-5" stroke="#9CA3AF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            
+            <!-- Notification Button -->
+            <div class="notification-btn">
+                <svg class="bell-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" stroke="#4B5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0" stroke="#4B5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+        </div>
+        
+        <!-- Çoklu Menü (Tabs) -->
+        <div class="gradient-tabs-container py-2 mb-3">
+            <div class="gradient-background"></div>
+            <div class="flex justify-center space-x-2 relative z-10">
+                <button onclick="switchContentTab('home')" class="tab-button active px-4 py-2.5 rounded-md font-medium text-gray-700 transition-all duration-200 ease-out hover:scale-102 hover:bg-gray-50">
+                    <i class="fas fa-home mr-1.5 text-sm"></i>
+                    <span class="text-sm">Ana Sayfa</span>
+                </button>
+                <button onclick="switchContentTab('loadboard')" class="tab-button px-4 py-2.5 rounded-md font-medium text-gray-500 transition-all duration-200 ease-out hover:scale-102 hover:bg-gray-50 hover:text-gray-700">
+                    <i class="fas fa-boxes-stacked mr-1.5 text-sm"></i>
+                    <span class="text-sm">Yük Panosu</span>
+                </button>
+                <button onclick="switchContentTab('create')" class="tab-button px-4 py-2.5 rounded-md font-medium text-gray-500 transition-all duration-200 ease-out hover:scale-102 hover:bg-gray-50 hover:text-gray-700">
+                    <i class="fas fa-plus mr-1.5 text-sm"></i>
+                    <span class="text-sm">İlan Oluştur</span>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Content Containers -->
+        <div id="homeContent" class="content-section active">
+            <div class="grid grid-cols-2 gap-4 mb-6">
+            <button id="btnOpenListingModal" class="bg-gradient-to-br from-blue-50 to-white rounded-xl shadow-lg p-4 flex flex-col items-start gap-2 border border-blue-100 active:scale-[.98] transition">
+                <div class="w-10 h-10 rounded-lg bg-blue-600 text-white grid place-items-center">
+                    <i class="fas fa-plus"></i>
+                </div>
+                <div class="font-semibold">İlan Oluştur</div>
+                <div class="text-sm text-gray-500">Hızlıca yeni ilan ekle</div>
+            </button>
+            <button id="btnOpenCostModalHome" class="bg-white rounded-xl shadow-lg p-4 flex flex-col items-start gap-2 active:scale-[.98] transition">
+                <div class="w-10 h-10 rounded-lg bg-blue-100 text-blue-600 grid place-items-center">
+                    <i class="fas fa-calculator"></i>
+                </div>
+                <div class="font-semibold">Maliyet Hesabı</div>
+                <div class="text-sm text-gray-500">Detaylı hesap ekranını aç</div>
+            </button>
+            <button id="btnOpenLoadBoard" class="bg-white rounded-xl shadow-lg p-4 flex flex-col items-start gap-2 active:scale-[.98] transition">
+                <div class="w-10 h-10 rounded-lg bg-emerald-100 text-emerald-600 grid place-items-center">
+                    <i class="fas fa-boxes-stacked"></i>
+                </div>
+                <div class="font-semibold">Yük Panosu</div>
+                <div class="text-sm text-gray-500">Müsait/Aktif/Tamamlanan yükler</div>
+            </button>
+            
+            <button onclick="window.showToast && window.showToast('Siparişler yakında!')" class="bg-white rounded-xl shadow-lg p-4 flex flex-col items-start gap-2">
+                <div class="w-10 h-10 rounded-lg bg-emerald-100 text-emerald-600 grid place-items-center">
+                    <i class="fas fa-receipt"></i>
+                </div>
+                <div class="font-semibold">Siparişlerim</div>
+                <div class="text-sm text-gray-500">Geçmiş ve aktif</div>
+            </button>
+            <button onclick="window.switchTab && window.switchTab('profile')" class="bg-white rounded-xl shadow-lg p-4 flex flex-col items-start gap-2">
+                <div class="w-10 h-10 rounded-lg bg-amber-100 text-amber-600 grid place-items-center">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="font-semibold">Profil</div>
+                <div class="text-sm text-gray-500">Bilgilerin ve ayarlar</div>
+            </button>
+            <button onclick="window.showToast && window.showToast('Kampanyalar yakında!')" class="bg-white rounded-xl shadow-lg p-4 flex flex-col items-start gap-2">
+                <div class="w-10 h-10 rounded-lg bg-pink-100 text-pink-600 grid place-items-center">
+                    <i class="fas fa-gift"></i>
+                </div>
+                <div class="font-semibold">Kampanyalar</div>
+                <div class="text-sm text-gray-500">İndirimler</div>
+            </button>
+        </div>
+
+        
+
+        <!-- e‑İrsaliye (Mock) -->
+        <div class="bg-white rounded-xl shadow-lg p-4 mb-6">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="font-semibold">e‑İrsaliye (Mock)</h2>
+                <button id="btnEirsPreview" class="text-sm text-blue-600">Önizleme</button>
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-sm">
+                <div>
+                    <label class="block text-xs text-gray-500 mb-1">Gönderici Unvan</label>
+                    <input id="eirsSender" class="w-full p-2 bg-gray-50 rounded-lg border border-gray-200"/>
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-500 mb-1">Gönderici VKN/TCKN</label>
+                    <input id="eirsSenderVkn" class="w-full p-2 bg-gray-50 rounded-lg border border-gray-200"/>
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-500 mb-1">Alıcı Unvan</label>
+                    <input id="eirsReceiver" class="w-full p-2 bg-gray-50 rounded-lg border border-gray-200"/>
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-500 mb-1">Alıcı VKN/TCKN</label>
+                    <input id="eirsReceiverVkn" class="w-full p-2 bg-gray-50 rounded-lg border border-gray-200"/>
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-500 mb-1">Mal Kalemi</label>
+                    <input id="eirsItem" class="w-full p-2 bg-gray-50 rounded-lg border border-gray-200"/>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <div>
+                        <label class="block text-xs text-gray-500 mb-1">Miktar</label>
+                        <input id="eirsQty" type="number" class="w-full p-2 bg-gray-50 rounded-lg border border-gray-200"/>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-500 mb-1">Birim</label>
+                        <input id="eirsUnit" class="w-full p-2 bg-gray-50 rounded-lg border border-gray-200" placeholder="adet, kg"/>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-500 mb-1">Ağırlık (kg)</label>
+                        <input id="eirsWeight" type="number" class="w-full p-2 bg-gray-50 rounded-lg border border-gray-200"/>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- e‑Fatura / e‑Arşiv (Mock) -->
+        <div class="bg-white rounded-xl shadow-lg p-4 mb-6">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="font-semibold">e‑Fatura / e‑Arşiv (Mock)</h2>
+                <button id="btnInvPreview" class="text-sm text-blue-600">Önizleme</button>
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-sm">
+                <div>
+                    <label class="block text-xs text-gray-500 mb-1">Alıcı Unvan</label>
+                    <input id="invBuyer" class="w-full p-2 bg-gray-50 rounded-lg border border-gray-200"/>
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-500 mb-1">Alıcı VKN/TCKN</label>
+                    <input id="invBuyerVkn" class="w-full p-2 bg-gray-50 rounded-lg border border-gray-200"/>
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-500 mb-1">Kalem</label>
+                    <input id="invItem" class="w-full p-2 bg-gray-50 rounded-lg border border-gray-200"/>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <div>
+                        <label class="block text-xs text-gray-500 mb-1">Miktar</label>
+                        <input id="invQty" type="number" class="w-full p-2 bg-gray-50 rounded-lg border border-gray-200"/>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-500 mb-1">Birim Fiyat</label>
+                        <input id="invPrice" type="number" class="w-full p-2 bg-gray-50 rounded-lg border border-gray-200"/>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-500 mb-1">KDV %</label>
+                        <input id="invKdv" type="number" value="20" class="w-full p-2 bg-gray-50 rounded-lg border border-gray-200"/>
+                    </div>
+            </div>
+            </div>
+        </div>
+        </div>
+        
+        <!-- Loadboard Content -->
+        <div id="loadboardContent" class="content-section hidden">
+            <div class="bg-white rounded-xl shadow-lg p-4 mb-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-xl font-semibold">Yük Panosu</h2>
+                    <span class="text-sm text-gray-500">Müsait Yükler</span>
+                </div>
+                
+                <!-- Search Bar -->
+                <div class="relative mb-4">
+                    <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                    <input placeholder="Güzergah veya müşteri ara..." class="w-full pl-10 pr-3 py-3 bg-gray-50 rounded-xl border border-gray-200 focus:bg-white focus:border-gray-300 outline-none"/>
+                </div>
+                
+                <!-- Filter Tabs -->
+                <div class="bg-gray-100 rounded-xl p-1 mb-4 grid grid-cols-3 text-sm">
+                    <button class="py-2 rounded-lg bg-white font-medium text-blue-600">Müsait Yükler</button>
+                    <button class="py-2 rounded-lg text-gray-600">Aktif Yükler</button>
+                    <button class="py-2 rounded-lg text-gray-600">Tamamlanan</button>
+                </div>
+                
+                <!-- Sample Load Items -->
+                <div class="space-y-3">
+                    <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="font-semibold">İstanbul → Ankara</h3>
+                            <span class="text-sm text-green-600 font-medium">₺2,500</span>
+                        </div>
+                        <p class="text-sm text-gray-600 mb-2">Kargo: Elektronik ürünler • Ağırlık: 150kg</p>
+                        <div class="flex items-center justify-between text-xs text-gray-500">
+                            <span>📅 Bugün • 🚚 Kamyon</span>
+                            <button class="px-3 py-1 bg-blue-600 text-white rounded-lg text-xs">Teklif Ver</button>
+                        </div>
+                    </div>
+                    
+                    <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="font-semibold">İzmir → Antalya</h3>
+                            <span class="text-sm text-green-600 font-medium">₺1,800</span>
+                        </div>
+                        <p class="text-sm text-gray-600 mb-2">Kargo: Gıda ürünleri • Ağırlık: 200kg</p>
+                        <div class="flex items-center justify-between text-xs text-gray-500">
+                            <span>📅 Yarın • 🚛 Tır</span>
+                            <button class="px-3 py-1 bg-blue-600 text-white rounded-lg text-xs">Teklif Ver</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Create Listing Content -->
+        <div id="createContent" class="content-section hidden">
+            <div class="bg-white rounded-xl shadow-lg p-4 mb-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-xl font-semibold">İlan Oluştur</h2>
+                    <span class="text-sm text-gray-500">Yeni yük ilanı ekle</span>
+                </div>
+                
+                <!-- Form Fields -->
+                <div class="space-y-4">
+                    <!-- Route Selection -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Nereden</label>
+                            <div class="relative">
+                                <i class="fas fa-map-marker-alt absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                                <input placeholder="Başlangıç noktası" class="w-full pl-10 pr-3 py-3 bg-gray-50 rounded-xl border border-gray-200 focus:bg-white focus:border-gray-300 outline-none"/>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Nereye</label>
+                            <div class="relative">
+                                <i class="fas fa-map-marker-alt absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                                <input placeholder="Varış noktası" class="w-full pl-10 pr-3 py-3 bg-gray-50 rounded-xl border border-gray-200 focus:bg-white focus:border-gray-300 outline-none"/>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Cargo Details -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Kargo Tipi</label>
+                            <select class="w-full px-3 py-3 bg-gray-50 rounded-xl border border-gray-200 focus:bg-white focus:border-gray-300 outline-none">
+                                <option>Elektronik</option>
+                                <option>Gıda</option>
+                                <option>Tekstil</option>
+                                <option>İnşaat</option>
+                                <option>Diğer</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Ağırlık (kg)</label>
+                            <input type="number" placeholder="0" class="w-full px-3 py-3 bg-gray-50 rounded-xl border border-gray-200 focus:bg-white focus:border-gray-300 outline-none"/>
+                        </div>
+                    </div>
+                    
+                    <!-- Vehicle & Price -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Araç Tipi</label>
+                            <select class="w-full px-3 py-3 bg-gray-50 rounded-xl border border-gray-200 focus:bg-white focus:border-gray-300 outline-none">
+                                <option>Kamyon</option>
+                                <option>Tır</option>
+                                <option>Kamyonet</option>
+                                <option>Pickup</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Fiyat (₺)</label>
+                            <input type="number" placeholder="0" class="w-full px-3 py-3 bg-gray-50 rounded-xl border border-gray-200 focus:bg-white focus:border-gray-300 outline-none"/>
+                        </div>
+                    </div>
+                    
+                    <!-- Description -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Açıklama</label>
+                        <textarea placeholder="Kargo detayları, özel gereksinimler..." rows="3" class="w-full px-3 py-3 bg-gray-50 rounded-xl border border-gray-200 focus:bg-white focus:border-gray-300 outline-none resize-none"></textarea>
+                    </div>
+                    
+                    <!-- Submit Button -->
+                    <div class="pt-2">
+                        <button class="w-full bg-blue-600 text-white py-3 rounded-xl font-medium hover:bg-blue-700 transition-colors">
+                            <i class="fas fa-plus mr-2"></i>
+                            İlan Oluştur
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="mapPage" class="hidden">
+    <div class="map-container relative z-10" style="touch-action: manipulation;">
+        <div class="map" id="map"></div>
+        <button class="location-center-btn" onclick="centerOnUser()">
+            <i class="fas fa-crosshairs"></i>
+        </button>
+        </div>
+    </div>
+
+    <div id="listingsPage" class="hidden pt-24 pb-24 px-4">
+        <div class="flex items-center justify-between mb-4">
+            <h1 class="text-2xl font-bold">İlanlar</h1>
+            <button id="btnOpenListingModal2" class="px-3 py-2 rounded-lg bg-blue-600 text-white text-sm active:scale-[.98]">İlan Oluştur</button>
+        </div>
+        <div id="listingsContainer" class="space-y-3"><!-- dynamic --></div>
+    </div>
+
+    <!-- Load Board Page -->
+    <div id="loadBoardPage" class="hidden pt-24 pb-24 px-4">
+        <div class="flex items-center justify-between mb-3">
+            <h1 class="text-2xl font-bold">Yük Panosu</h1>
+        </div>
+        <div class="space-y-3 mb-3">
+            <div class="relative">
+                <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                <input id="lbSearch" placeholder="Güzergah veya müşteri ara..." class="w-full pl-10 pr-3 py-2.5 bg-gray-50 rounded-xl border border-gray-200 focus:bg-white focus:border-gray-300 outline-none"/>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <button id="lbFilterAll" class="px-3 py-2 rounded-lg border border-gray-200 bg-white text-sm flex items-center justify-between">
+                    <span>Tümü</span>
+                    <i class="fas fa-chevron-down text-gray-400"></i>
+                </button>
+                <button id="lbFilterDist" class="px-3 py-2 rounded-lg border border-gray-200 bg-white text-sm flex items-center justify-between">
+                    <span>Mesafe</span>
+                    <i class="fas fa-chevron-down text-gray-400"></i>
+                </button>
+            </div>
+        </div>
+        <div class="bg-gray-100 rounded-xl p-1 mb-3 grid grid-cols-3 text-sm">
+            <button id="lbTabAvailable" class="py-2 rounded-lg bg-white font-medium">Müsait Yükler</button>
+            <button id="lbTabActive" class="py-2 rounded-lg text-gray-600">Aktif Yükler</button>
+            <button id="lbTabCompleted" class="py-2 rounded-lg text-gray-600">Tamamlanan</button>
+        </div>
+        <div class="flex items-center justify-between text-sm text-gray-600 mb-2">
+            <div id="lbCount">0 yük</div>
+            <button id="lbFilterBtn" class="px-3 py-1.5 rounded-lg border border-gray-200 bg-white flex items-center gap-2"><i class="fas fa-filter"></i> Filtrele</button>
+        </div>
+        <div id="loadBoardList" class="space-y-3"></div>
+    </div>
+
+    <div id="profilePage" class="hidden pt-24 pb-24 px-4">
+        <!-- Header & quick stats -->
+        <div class="bg-white rounded-2xl shadow-lg p-4 mb-3">
+            <div class="flex items-center gap-3">
+                <div id="pfAvatar" class="w-12 h-12 rounded-full bg-gray-200 grid place-items-center text-gray-700 font-semibold">AS</div>
+                <div class="flex-1">
+                    <div class="flex items-center gap-2">
+                        <div id="pfName" class="font-semibold">Ali Şoför</div>
+                        <span id="pfStatus" class="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Aktif</span>
+                    </div>
+                    <div class="text-sm text-gray-500">Profesyonel Sürücü • <i class="fas fa-star text-amber-400"></i> <span id="pfRating">4.8 (324)</span></div>
+                </div>
+            </div>
+            <div class="mt-3 grid grid-cols-3 text-center">
+                <div>
+                    <div id="pfStatTotal" class="text-blue-600 font-bold">0</div>
+                    <div class="text-xs text-gray-500">Toplam Teslimat</div>
+                </div>
+                <div>
+                    <div id="pfStatMonth" class="text-emerald-600 font-bold">0</div>
+                    <div class="text-xs text-gray-500">Bu Ay</div>
+                </div>
+                <div>
+                    <div id="pfStatKm" class="text-orange-600 font-bold">0</div>
+                    <div class="text-xs text-gray-500">Toplam KM</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Driver details -->
+        <div class="bg-white rounded-2xl shadow-lg p-4 mb-3">
+            <div class="font-semibold mb-2">Sürücü Bilgileri</div>
+            <div class="space-y-2 text-sm">
+                <div class="bg-gray-50 rounded-lg p-3 flex items-center gap-2"><i class="fas fa-truck text-gray-500"></i><div class="flex-1"><div id="pfVehicle">Araç: Mercedes Sprinter</div><div id="pfPlate" class="text-xs text-gray-500">Plaka: 34 ABC 123</div></div></div>
+                <div class="bg-gray-50 rounded-lg p-3 flex items-center gap-2"><i class="fas fa-id-card text-gray-500"></i><div class="flex-1"><div id="pfExp">Deneyim: 5 yıl</div><div id="pfSince" class="text-xs text-gray-500">Kayıt: Ocak 2019</div></div></div>
+                <div class="bg-gray-50 rounded-lg p-3 flex items-center gap-2"><i class="fas fa-phone text-gray-500"></i><div class="flex-1" id="pfPhone">+90 555 123 45 67</div></div>
+                <div class="bg-gray-50 rounded-lg p-3 flex items-center gap-2"><i class="fas fa-envelope text-gray-500"></i><div class="flex-1" id="pfEmail">ali.sofor@email.com</div></div>
+            </div>
+        </div>
+
+        <!-- Achievements -->
+        <div class="bg-white rounded-2xl shadow-lg p-4 mb-3">
+            <div class="font-semibold mb-2">Başarılar</div>
+            <div id="pfBadges" class="flex flex-wrap gap-2 text-xs"></div>
+        </div>
+
+        <!-- Settings -->
+        <div class="bg-white rounded-2xl shadow-lg p-4">
+            <div class="font-semibold mb-2">Ayarlar</div>
+            <div class="divide-y">
+                <label class="flex items-center justify-between py-3">
+                    <span class="flex items-center gap-2"><i class="fas fa-bell text-gray-500"></i> Bildirimler</span>
+                    <input id="pfNoti" type="checkbox" class="scale-110"/>
+                </label>
+                <label class="flex items-center justify-between py-3">
+                    <span class="flex items-center gap-2"><i class="fas fa-location-arrow text-gray-500"></i> Konum Takibi</span>
+                    <input id="pfLoc" type="checkbox" class="scale-110"/>
+                </label>
+                <label class="flex items-center justify-between py-3">
+                    <span class="flex items-center gap-2"><i class="fas fa-user-shield text-gray-500"></i> Gizlilik Modu</span>
+                    <input id="pfPriv" type="checkbox" class="scale-110"/>
+                </label>
+            </div>
+            <div class="mt-3 space-y-2">
+                <button id="pfHelp" class="w-full text-left px-3 py-3 rounded-lg border border-gray-200"><i class="fas fa-circle-question text-gray-500 mr-2"></i> Yardım ve Destek</button>
+                <button id="pfApp" class="w-full text-left px-3 py-3 rounded-lg border border-gray-200"><i class="fas fa-gear text-gray-500 mr-2"></i> Uygulama Ayarları</button>
+                <button id="pfLogout" class="w-full text-left px-3 py-3 rounded-lg text-red-600"><i class="fas fa-sign-out-alt mr-2"></i> Çıkış Yap</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons (visible on map page) -->
+    <div id="mapActions" class="fixed bottom-16 left-4 right-4 z-[9999] hidden" style="z-index: 9999 !important; pointer-events: auto !important;">
+        <button class="w-full bg-white rounded-full shadow-md px-4 py-3 flex items-center justify-center gap-2 text-gray-700 font-medium hover:bg-gray-50 transition-colors" id="callVehicleBtn" onclick="try { console.log('HTML onclick triggered'); if(window.openCargoModal) { window.openCargoModal(); } else { console.log('openCargoModal not available, trying forceOpenModal'); if(window.forceOpenModal) { window.forceOpenModal(); } else { console.log('No modal functions available'); } } } catch(e) { console.error('Error in onclick:', e); }" style="pointer-events: auto !important; cursor: pointer !important; z-index: 9999 !important;">
+            <i class="fas fa-truck text-blue-500"></i>
+            <span>Ticari Araç Çağır</span>
+        </button>
+    </div>
+
+    <!-- Listing Modal -->
+    <div id="listingModal" class="fixed inset-0 z-[11000] hidden items-end justify-center bg-black/50">
+        <div class="w-full max-w-md bg-white rounded-t-2xl p-4 shadow-2xl">
+            <div class="flex items-center justify-between mb-2">
+                <div class="font-semibold">İlan Oluştur</div>
+                <button id="btnCloseListingModal" class="w-8 h-8 grid place-items-center rounded-lg hover:bg-gray-100">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="space-y-3 text-sm">
+                <div>
+                    <label class="block text-xs text-gray-500 mb-1">Başlık</label>
+                    <input id="lstTitle" class="w-full p-3 bg-gray-50 rounded-lg border border-gray-200" placeholder="Örn. Kamyonet ile şehir içi taşıma"/>
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-500 mb-1">Açıklama</label>
+                    <textarea id="lstDesc" rows="3" class="w-full p-3 bg-gray-50 rounded-lg border border-gray-200" placeholder="Kısa açıklama"></textarea>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <div>
+                        <label class="block text-xs text-gray-500 mb-1">Ücret (₺)</label>
+                        <input id="lstPrice" type="number" class="w-full p-3 bg-gray-50 rounded-lg border border-gray-200" placeholder="0"/>
+                    </div>
+                    <div class="col-span-2">
+                        <label class="block text-xs text-gray-500 mb-1">Kategori</label>
+                        <div class="relative">
+                            <button id="lstCatBtn" class="w-full p-3 bg-gray-50 rounded-lg border border-gray-200 text-left flex items-center justify-between hover:bg-gray-100 transition-colors">
+                                <span id="lstCatText" class="text-gray-500">Kategori seçin</span>
+                                <svg class="w-4 h-4 ml-2 text-gray-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                </svg>
+                            </button>
+                            <div id="lstCatDropdown" class="absolute top-full left-0 right-0 mt-2 bg-white border border-gray-100 rounded-xl shadow-2xl max-h-56 overflow-auto z-50 hidden">
+                                <div class="p-1">
+                                    <button class="w-full text-left px-4 py-3 hover:bg-blue-50 text-gray-800 category-option" data-value="Kamyon">Kamyon</button>
+                                    <button class="w-full text-left px-4 py-3 hover:bg-blue-50 text-gray-800 category-option" data-value="Kamyonet">Kamyonet</button>
+                                    <button class="w-full text-left px-4 py-3 hover:bg-blue-50 text-gray-800 category-option" data-value="Tır">Tır</button>
+                                    <button class="w-full text-left px-4 py-3 hover:bg-blue-50 text-gray-800 category-option" data-value="Pickup">Pickup</button>
+                                    <button class="w-full text-left px-4 py-3 hover:bg-blue-50 text-gray-800 category-option" data-value="Minibüs">Minibüs</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="bg-gray-50 rounded-lg p-3 border border-gray-200">
+                        <div class="text-xs text-gray-500 mb-1">Pickup</div>
+                        <div id="lstPickupAddr" class="text-gray-800 text-sm truncate">Seçilmedi</div>
+                        <button id="lstBtnPickup" class="mt-2 text-xs text-blue-600">Haritadan seç</button>
+                    </div>
+                    <div class="bg-gray-50 rounded-lg p-3 border border-gray-200">
+                        <div class="text-xs text-gray-500 mb-1">Drop‑off</div>
+                        <div id="lstDropoffAddr" class="text-gray-800 text-sm truncate">Seçilmedi</div>
+                        <button id="lstBtnDropoff" class="mt-2 text-xs text-blue-600">Haritadan seç</button>
+                    </div>
+                </div>
+                
+                <!-- Progressive Disclosure: Advanced Options -->
+                <div class="mt-3">
+                    <button id="showAdvancedOptions" class="text-sm text-blue-600 hover:text-blue-800 transition-colors flex items-center gap-2">
+                        <i class="fas fa-cog"></i>
+                        Gelişmiş Seçenekler
+                        <i class="fas fa-chevron-down transition-transform" id="advancedChevron"></i>
+                    </button>
+                    <div id="advancedOptions" class="hidden mt-3 space-y-3 p-3 bg-gray-50 rounded-lg border border-gray-200">
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-xs text-gray-500 mb-1">Özel Notlar</label>
+                                <textarea class="w-full p-2 bg-white rounded border border-gray-200 text-sm" placeholder="Özel istekler, notlar..."></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs text-gray-500 mb-1">Öncelik</label>
+                                <select class="w-full p-2 bg-white rounded border border-gray-200 text-sm">
+                                    <option>Normal</option>
+                                    <option>Acil</option>
+                                    <option>Çok Acil</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <label class="flex items-center gap-2 text-sm">
+                                <input type="checkbox" class="rounded">
+                                <span>Sigorta</span>
+                            </label>
+                            <label class="flex items-center gap-2 text-sm">
+                                <input type="checkbox" class="rounded">
+                                <span>Özel Paketleme</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-3 grid grid-cols-2 gap-2">
+                <button id="btnSaveListing" class="bg-blue-600 text-white py-3 rounded-lg font-semibold active:scale-[.98]">Kaydet</button>
+                <button id="btnCancelListing" class="border border-gray-200 py-3 rounded-lg active:scale-[.98]">Vazgeç</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Onboarding Modal -->
+    <div id="onboardingModal" class="fixed inset-0 z-[12000] hidden items-center justify-center bg-black/80">
+        <div class="w-full max-w-md bg-white rounded-2xl p-6 shadow-2xl mx-4">
+            <!-- Progress Bar -->
+            <div class="mb-6">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm text-gray-500">Adım <span id="onboardingStep">1</span>/4</span>
+                    <span class="text-sm text-gray-500" id="onboardingProgress">25%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2">
+                    <div id="onboardingProgressBar" class="bg-blue-600 h-2 rounded-full transition-all duration-500" style="width: 25%"></div>
+                </div>
+            </div>
+
+            <!-- Step Content -->
+            <div id="onboardingContent" class="text-center mb-6">
+                <!-- Step 1: Welcome -->
+                <div id="step1" class="onboarding-step">
+                    <div class="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-hand-wave text-3xl text-blue-600"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-800 mb-3">Hoş Geldiniz! 👋</h2>
+                    <p class="text-gray-600 mb-4">Taksi uygulamasına hoş geldiniz! 3 dakikada nasıl kullanacağınızı öğrenelim.</p>
+                </div>
+
+                <!-- Step 2: Map Usage -->
+                <div id="step2" class="onboarding-step hidden">
+                    <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-map-marked-alt text-3xl text-green-600"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-800 mb-3">Harita Kullanımı 🗺️</h2>
+                    <p class="text-gray-600 mb-4">Haritadan pickup ve dropoff noktalarını seçin. Rota otomatik çizilecek!</p>
+                    <div class="bg-gray-50 rounded-lg p-3 text-sm text-gray-600">
+                        <div class="flex items-center gap-2 mb-2">
+                            <div class="w-3 h-3 bg-blue-500 rounded-full"></div>
+                            <span>Pickup noktası</span>
+                        </div>
+                        <div class="flex items-center gap-2 mb-2">
+                            <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+                            <span>Dropoff noktası</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="w-3 h-3 bg-orange-500 rounded-full"></div>
+                            <span>Ara nokta (opsiyonel)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3: Create Listing -->
+                <div id="step3" class="onboarding-step hidden">
+                    <div class="w-20 h-20 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-plus-circle text-3xl text-purple-600"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-800 mb-3">İlan Oluşturma 📝</h2>
+                    <p class="text-gray-600 mb-4">İlan oluştur butonuna tıklayın, araç türünü seçin, fiyat otomatik hesaplanacak!</p>
+                    <div class="bg-gray-50 rounded-lg p-3 text-sm text-gray-600">
+                        <div class="flex items-center gap-2 mb-2">
+                            <i class="fas fa-truck text-blue-500"></i>
+                            <span>Araç türü seçin</span>
+                        </div>
+                        <div class="flex items-center gap-2 mb-2">
+                            <i class="fas fa-weight-hanging text-green-500"></i>
+                            <span>Ağırlık ve hacim girin</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <i class="fas fa-calculator text-purple-500"></i>
+                            <span>Fiyat otomatik hesaplanır</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 4: Load Board -->
+                <div id="step4" class="onboarding-step hidden">
+                    <div class="w-20 h-20 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-clipboard-list text-3xl text-orange-600"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-800 mb-3">Yük Panosu 📋</h2>
+                    <p class="text-gray-600 mb-4">Mevcut işleri görün, arama yapın, filtreleme yapın ve işi kabul edin!</p>
+                    <div class="bg-gray-50 rounded-lg p-3 text-sm text-gray-600">
+                        <div class="flex items-center gap-2 mb-2">
+                            <i class="fas fa-search text-blue-500"></i>
+                            <span>Arama yapın</span>
+                        </div>
+                        <div class="flex items-center gap-2 mb-2">
+                            <i class="fas fa-filter text-green-500"></i>
+                            <span>Filtreleme yapın</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <i class="fas fa-check text-purple-500"></i>
+                            <span>İşi kabul edin</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="flex justify-between items-center">
+                <button id="onboardingPrev" class="px-4 py-2 text-gray-600 hover:text-gray-800 transition-colors hidden">
+                    <i class="fas fa-arrow-left mr-2"></i>Geri
+                </button>
+                <button id="onboardingNext" class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors ml-auto">
+                    İleri<i class="fas fa-arrow-right ml-2"></i>
+                </button>
+                <button id="onboardingSkip" class="px-4 py-2 text-gray-500 hover:text-gray-700 transition-colors">
+                    Atlayın
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Advanced Cost Modal -->
+    <div id="costModal" class="fixed inset-0 z-[11500] hidden items-end justify-center bg-black/50">
+        <div class="w-full max-w-md bg-white rounded-t-2xl p-4 shadow-2xl">
+            <div class="flex items-center justify-between mb-2">
+                <div class="font-semibold">Detaylı Maliyet Hesabı</div>
+                <button id="btnCloseCostModal" class="w-8 h-8 grid place-items-center rounded-lg hover:bg-gray-100">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="space-y-3 text-sm">
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-xs text-gray-500 mb-1">Mesafe (km)</label>
+                        <input id="advDist" type="number" class="w-full p-3 bg-gray-50 rounded-lg border border-gray-200" placeholder="0"/>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-500 mb-1">Gün (iş süresi)</label>
+                        <input id="advDays" type="number" step="0.5" class="w-full p-3 bg-gray-50 rounded-lg border border-gray-200" placeholder="1"/>
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <div>
+                        <label class="block text-xs text-gray-500 mb-1">Yakıt (₺/L)</label>
+                        <input id="advFuelPrice" type="number" class="w-full p-3 bg-gray-50 rounded-lg border border-gray-200" placeholder="40"/>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-500 mb-1">Tüketim (L/100km)</label>
+                        <input id="advCons" type="number" step="0.1" class="w-full p-3 bg-gray-50 rounded-lg border border-gray-200" placeholder="12"/>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-500 mb-1">Sürücü (₺/gün)</label>
+                        <input id="advDriverPerDay" type="number" class="w-full p-3 bg-gray-50 rounded-lg border border-gray-200" placeholder="1000"/>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-xs text-gray-500 mb-1">Lastik/Aylık Amortisman (₺)</label>
+                        <input id="advTire" type="number" class="w-full p-3 bg-gray-50 rounded-lg border border-gray-200" placeholder="1400"/>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-500 mb-1">Bakım/1000km (₺)</label>
+                        <input id="advMaintPer1000" type="number" class="w-full p-3 bg-gray-50 rounded-lg border border-gray-200" placeholder="500"/>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-500 mb-1">Köprü/Geçiş Ücretleri</label>
+                    <div class="flex items-center gap-2">
+                        <input id="advTollName" class="flex-1 p-3 bg-gray-50 rounded-lg border border-gray-200" placeholder="Köprü adı"/>
+                        <input id="advTollPrice" type="number" class="w-28 p-3 bg-gray-50 rounded-lg border border-gray-200" placeholder="0"/>
+                        <button id="advAddToll" class="px-3 py-2 rounded-lg bg-blue-600 text-white">Ekle</button>
+                    </div>
+                    <div id="advTollList" class="mt-2 space-y-2"></div>
+                </div>
+                <div class="bg-gray-50 rounded-lg p-3 border border-gray-200">
+                    <div class="text-xs text-gray-500">Masraflar Toplamı (KDV Dahil)</div>
+                    <div id="advTotalWithVAT" class="text-lg font-semibold">₺0</div>
+                </div>
+                <div class="bg-gray-50 rounded-lg p-3 border border-gray-200">
+                    <div class="text-xs text-gray-500">KDV İadesi (yakıt+toll %20 varsayım)</div>
+                    <div id="advVATRefund" class="text-lg font-semibold text-emerald-600">₺0</div>
+                </div>
+                <div class="bg-gray-50 rounded-lg p-3 border border-gray-200">
+                    <div class="text-xs text-gray-500">Toplam Sefer Maliyeti (KDV Hariç)</div>
+                    <div id="advNetCost" class="text-lg font-semibold text-blue-600">₺0</div>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-xs text-gray-600">
+                    <div class="bg-white border border-gray-200 rounded-lg p-2">
+                        <div>Yakıt Tüketimi</div>
+                        <div id="advFuelLiters" class="font-medium">0 L</div>
+                    </div>
+                    <div class="bg-white border border-gray-200 rounded-lg p-2">
+                        <div>Yakıt Maliyeti</div>
+                        <div id="advFuelCost" class="font-medium">₺0</div>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-3 grid grid-cols-2 gap-2">
+                <button id="btnCloseCostModal2" class="border border-gray-200 py-3 rounded-lg active:scale-[.98]">Kapat</button>
+                <button id="btnCostApplyFromMap" class="bg-blue-600 text-white py-3 rounded-lg font-semibold active:scale-[.98]">Haritadan Doldur</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div id="bottomNav" class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200" style="z-index:10000;">
+        <div class="grid grid-cols-4 h-14">
+            <button id="navHome" onclick="window.switchTab && window.switchTab('home')" class="flex flex-col items-center justify-center text-gray-600">
+                <i class="fas fa-home text-lg"></i>
+                <span class="text-[11px]">Ana Sayfa</span>
+            </button>
+            <button id="navMap" onclick="window.switchTab && window.switchTab('map')" class="flex flex-col items-center justify-center text-gray-900 font-semibold">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 2C8.134 2 5 5.134 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.866-3.134-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5z"/>
+                </svg>
+                <span class="text-[11px]">Harita</span>
+            </button>
+            <button id="navListings" onclick="window.switchTab && window.switchTab('listings')" class="flex flex-col items-center justify-center text-gray-600">
+                <i class="fas fa-bullhorn text-lg"></i>
+                <span class="text-[11px]">İlanlar</span>
+            </button>
+            <button id="navProfile" onclick="window.switchTab && window.switchTab('profile')" class="flex flex-col items-center justify-center text-gray-600">
+                <i class="fas fa-user text-lg"></i>
+                <span class="text-[11px]">Profil</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <div class="toast-content">
+            <span id="toastMessage"></span>
+        </div>
+    </div>
+
+    <!-- React Root Container -->
+    <div id="react-root"></div>
+
+    <!-- Scripts with versioning -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Leaflet MarkerCluster JS -->
+    <script src="https://unpkg.com/leaflet.markercluster@1.4.1/dist/leaflet.markercluster.js"></script>
+    <script src="api.js?v=1.0.2"></script>
+    <!-- Firebase entegrasyonu kaldırıldı -->
+    <script src="auth.js?v=1.0.4"></script>
+    <script src="script.js?v=1.0.3"></script>
+    <script src="pwa.js?v=1.0.2"></script>
+    
+    <!-- Expose helpers globally (MOCK mode: disable real API) -->
+    <script>
+      window.api = null;
+      window.showToast = window.showToast || function(msg){
+        const t = document.getElementById('toast');
+        const m = document.getElementById('toastMessage');
+        if (t && m) { m.textContent = msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'), 2500); }
+      }
+    </script>
+    
+    <!-- React App -->
+    <script type="module" src="./index.jsx"></script>
+    
+    <!-- Enhanced force reload script to prevent caching -->
+    <script>
+        // Enhanced force reload on F5 or Ctrl+R (do NOT clear storage; Firebase uses it for redirect)
+        window.addEventListener('beforeunload', function() {
+            console.log('🔄 Page unloading - clearing HTTP caches');
+            try {
+            if ('caches' in window) {
+                caches.keys().then(function(names) { names.forEach(function(name) { caches.delete(name); }); });
+              }
+            } catch {}
+        });
+        
+        // Enhanced check for updates on page load (keep SW unregister and HTTP cache clear only)
+        window.addEventListener('load', function() {
+            console.log('🔄 Page loaded - clear HTTP caches and unregister SW');
+            try {
+              if ('caches' in window) {
+                caches.keys().then(function(names) { names.forEach(function(name) { caches.delete(name); }); });
+              }
+            } catch {}
+            if ('serviceWorker' in navigator) {
+              try {
+                navigator.serviceWorker.getRegistrations().then(function(registrations) {
+                  registrations.forEach(function(r){ r.unregister(); });
+                });
+              } catch {}
+            }
+        });
+        
+        // Additional cache busting for all resources
+        document.addEventListener('DOMContentLoaded', function() {
+            // Wire back button to go to previous page with safe fallback
+            const backBtn = document.getElementById('backBtn');
+            if (backBtn) {
+              backBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                try {
+                  if (window.history.length > 1) {
+                    window.history.back();
+                  } else if (document.referrer) {
+                    window.location.href = document.referrer;
+                  } else {
+                    // Fallback: close landing if open or go home
+                    const landing = document.getElementById('landingScreen');
+                    if (landing) landing.style.display = 'none';
+                    window.location.href = './';
+                  }
+                } catch (err) {
+                  window.location.href = './';
+                }
+              }, { passive: false });
+            }
+        });
+    </script>
+
+    <!-- Landing buttons are wired in script.js (wireAuth). Removed auto-hide to avoid race during auth redirect. -->
+
+    <!-- Driver matching simulation overlay -->
+    <script>
+      (function(){
+        let overlayEl; let timerId; let phase = 'idle';
+        function ensureOverlay(){
+          if (overlayEl) return overlayEl;
+          const el = document.createElement('div');
+          el.id = 'matchingOverlay';
+          el.style.cssText = 'position:fixed;inset:0;z-index:6000;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.5)';
+          el.innerHTML = `
+            <div style="background:#fff;border-radius:16px;padding:20px;width:92%;max-width:380px;box-shadow:0 12px 40px rgba(0,0,0,.2)">
+              <div id="mPhase" style="font-weight:600;margin-bottom:12px">Sürücüler aranıyor…</div>
+              <div id="mDetail" style="color:#475569;font-size:14px;margin-bottom:16px">Yakınınızdaki sürücülerle eşleştiriliyor.</div>
+              <div id="mBar" style="height:8px;background:#e2e8f0;border-radius:9999px;overflow:hidden;margin-bottom:12px">
+                <div id="mProg" style="height:100%;width:0%;background:#3b82f6;transition:width .3s ease"></div>
+              </div>
+              <div style="display:flex;gap:8px;justify-content:flex-end">
+                <button id="mCancel" style="padding:8px 12px;border-radius:8px;border:1px solid #e2e8f0;background:#fff;color:#334155">İptal</button>
+                <button id="mHide" style="padding:8px 12px;border-radius:8px;background:#3b82f6;color:#fff;border:0">Arka Plana Al</button>
+              </div>
+            </div>`;
+          document.body.appendChild(el);
+          const cancelBtn = el.querySelector('#mCancel');
+          const hideBtn = el.querySelector('#mHide');
+          cancelBtn.addEventListener('click', stop);
+          hideBtn.addEventListener('click', () => { el.style.display = 'none'; });
+          overlayEl = el; return el;
+        }
+        function show(){ ensureOverlay().style.display = 'flex'; }
+        function update(pct, title, detail){
+          const el = ensureOverlay();
+          el.querySelector('#mProg').style.width = pct + '%';
+          if (title) el.querySelector('#mPhase').textContent = title;
+          if (detail) el.querySelector('#mDetail').textContent = detail;
+        }
+        function stop(){
+          if (timerId) clearTimeout(timerId); timerId = null; phase = 'idle';
+          const el = ensureOverlay();
+          el.style.display = 'none';
+        }
+        function start(){
+          phase = 'search'; show(); update(10, 'Sürücüler aranıyor…', 'Yakınınızdaki sürücülerle eşleştiriliyor.');
+          timerId = setTimeout(()=>{
+            phase = 'found'; update(55, 'Sürücü bulundu', 'Sürücü rotayı onaylıyor…');
+            timerId = setTimeout(()=>{
+              phase = 'enroute'; update(90, 'Sürücü yolda', 'Tahmini varış 8-12 dk');
+              timerId = setTimeout(()=>{ update(100, 'Sürücü yakında', 'Az kaldı…'); }, 2000);
+            }, 2000);
+          }, 2000);
+        }
+        window.addEventListener('orderCreated', start);
+        window.stopMatchingOverlay = stop;
+      })();
+    </script>
+</body>
+</html>

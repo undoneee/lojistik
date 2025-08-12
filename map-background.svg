@@ -1,0 +1,157 @@
+<svg width="100%" height="100%" viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Gradients -->
+    <linearGradient id="roadGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#e0e0e0;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#f5f5f5;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#e0e0e0;stop-opacity:1" />
+    </linearGradient>
+    
+    <linearGradient id="parkGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#90EE90;stop-opacity:0.8" />
+      <stop offset="100%" style="stop-color:#32CD32;stop-opacity:0.6" />
+    </linearGradient>
+    
+    <linearGradient id="buildingGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#d3d3d3;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#a9a9a9;stop-opacity:1" />
+    </linearGradient>
+    
+    <linearGradient id="waterGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#87CEEB;stop-opacity:0.7" />
+      <stop offset="100%" style="stop-color:#4682B4;stop-opacity:0.5" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="100%" height="100%" fill="#f8f8f8"/>
+  
+  <!-- Parks/Green Areas -->
+  <path d="M 50 450 Q 80 430 120 450 Q 150 470 180 450 Q 200 430 220 450 L 220 500 L 50 500 Z" fill="url(#parkGradient)"/>
+  <path d="M 250 480 Q 280 460 320 480 Q 350 500 380 480 L 380 520 L 250 520 Z" fill="url(#parkGradient)"/>
+  <path d="M 60 200 Q 90 180 130 200 Q 160 220 190 200 Q 210 180 230 200 L 230 250 L 60 250 Z" fill="url(#parkGradient)"/>
+  
+  <!-- Main Roads -->
+  <!-- Doğan Taşdelen Blv. (Horizontal main road) -->
+  <path d="M 20 300 L 380 300" stroke="#333" stroke-width="8" fill="none"/>
+  <path d="M 20 300 L 380 300" stroke="url(#roadGradient)" stroke-width="6" fill="none"/>
+  
+  <!-- 8 Caddesi (Vertical main road) -->
+  <path d="M 200 50 L 200 550" stroke="#333" stroke-width="8" fill="none"/>
+  <path d="M 200 50 L 200 550" stroke="url(#roadGradient)" stroke-width="6" fill="none"/>
+  
+  <!-- 1979. Cd. (Diagonal road) -->
+  <path d="M 80 150 L 320 450" stroke="#333" stroke-width="6" fill="none"/>
+  <path d="M 80 150 L 320 450" stroke="url(#roadGradient)" stroke-width="4" fill="none"/>
+  
+  <!-- 2436. Sk. (Horizontal secondary road) -->
+  <path d="M 60 180 L 340 180" stroke="#666" stroke-width="4" fill="none"/>
+  <path d="M 60 180 L 340 180" stroke="url(#roadGradient)" stroke-width="2" fill="none"/>
+  
+  <!-- 1933. Sk. (Vertical secondary road) -->
+  <path d="M 150 100 L 150 400" stroke="#666" stroke-width="4" fill="none"/>
+  <path d="M 150 100 L 150 400" stroke="url(#roadGradient)" stroke-width="2" fill="none"/>
+  
+  <!-- 1939. Sk. (Vertical secondary road) -->
+  <path d="M 250 120 L 250 420" stroke="#666" stroke-width="4" fill="none"/>
+  <path d="M 250 120 L 250 420" stroke="url(#roadGradient)" stroke-width="2" fill="none"/>
+  
+  <!-- 20. Sk. (Horizontal secondary road) -->
+  <path d="M 80 400 L 320 400" stroke="#666" stroke-width="4" fill="none"/>
+  <path d="M 80 400 L 320 400" stroke="url(#roadGradient)" stroke-width="2" fill="none"/>
+  
+  <!-- Highway D200 (Cloverleaf intersection) -->
+  <path d="M 180 280 Q 200 260 220 280 Q 240 300 220 320 Q 200 340 180 320 Q 160 300 180 280" stroke="#FF6B35" stroke-width="6" fill="none"/>
+  <path d="M 180 280 Q 200 260 220 280 Q 240 300 220 320 Q 200 340 180 320 Q 160 300 180 280" stroke="url(#roadGradient)" stroke-width="4" fill="none"/>
+  
+  <!-- Buildings -->
+  <!-- Office Buildings -->
+  <rect x="120" y="120" width="40" height="30" fill="url(#buildingGradient)" rx="2"/>
+  <rect x="240" y="140" width="35" height="25" fill="url(#buildingGradient)" rx="2"/>
+  <rect x="80" y="200" width="30" height="20" fill="url(#buildingGradient)" rx="2"/>
+  <rect x="280" y="180" width="45" height="35" fill="url(#buildingGradient)" rx="2"/>
+  <rect x="160" y="350" width="50" height="40" fill="url(#buildingGradient)" rx="2"/>
+  <rect x="60" y="320" width="35" height="25" fill="url(#buildingGradient)" rx="2"/>
+  <rect x="300" y="380" width="40" height="30" fill="url(#buildingGradient)" rx="2"/>
+  
+  <!-- Residential Buildings -->
+  <rect x="100" y="250" width="25" height="20" fill="#d3d3d3" rx="1"/>
+  <rect x="270" y="280" width="20" height="15" fill="#d3d3d3" rx="1"/>
+  <rect x="140" y="420" width="30" height="25" fill="#d3d3d3" rx="1"/>
+  <rect x="200" y="450" width="25" height="20" fill="#d3d3d3" rx="1"/>
+  
+  <!-- Water Features -->
+  <ellipse cx="320" cy="150" rx="25" ry="15" fill="url(#waterGradient)"/>
+  <ellipse cx="80" cy="380" rx="20" ry="12" fill="url(#waterGradient)"/>
+  
+  <!-- Traffic Lights -->
+  <circle cx="190" cy="295" r="3" fill="#FFD700"/>
+  <circle cx="210" cy="295" r="3" fill="#FF0000"/>
+  <circle cx="190" cy="305" r="3" fill="#00FF00"/>
+  <circle cx="210" cy="305" r="3" fill="#FFD700"/>
+  
+  <!-- Street Lights -->
+  <line x1="120" y1="180" x2="120" y2="200" stroke="#666" stroke-width="1"/>
+  <circle cx="120" cy="175" r="2" fill="#FFD700"/>
+  <line x1="280" y1="180" x2="280" y2="200" stroke="#666" stroke-width="1"/>
+  <circle cx="280" cy="175" r="2" fill="#FFD700"/>
+  <line x1="150" y1="300" x2="150" y2="320" stroke="#666" stroke-width="1"/>
+  <circle cx="150" cy="295" r="2" fill="#FFD700"/>
+  <line x1="250" y1="300" x2="250" y2="320" stroke="#666" stroke-width="1"/>
+  <circle cx="250" cy="295" r="2" fill="#FFD700"/>
+  
+  <!-- Road Markings -->
+  <!-- Center lines -->
+  <path d="M 20 298 L 380 298" stroke="#FFF" stroke-width="1" stroke-dasharray="5,5"/>
+  <path d="M 198 50 L 198 550" stroke="#FFF" stroke-width="1" stroke-dasharray="5,5"/>
+  
+  <!-- Crosswalks -->
+  <rect x="195" y="290" width="10" height="20" fill="#FFF"/>
+  <rect x="195" y="290" width="10" height="2" fill="#000"/>
+  <rect x="195" y="295" width="10" height="2" fill="#000"/>
+  <rect x="195" y="300" width="10" height="2" fill="#000"/>
+  <rect x="195" y="305" width="10" height="2" fill="#000"/>
+  
+  <!-- Road Names -->
+  <text x="50" y="295" font-family="Arial" font-size="8" fill="#333" text-anchor="middle">Doğan Taşdelen Blv.</text>
+  <text x="205" y="40" font-family="Arial" font-size="8" fill="#333" text-anchor="middle">8 Caddesi</text>
+  <text x="100" y="170" font-family="Arial" font-size="7" fill="#666" text-anchor="middle">2436. Sk.</text>
+  <text x="145" y="90" font-family="Arial" font-size="7" fill="#666" text-anchor="middle">1933. Sk.</text>
+  <text x="255" y="110" font-family="Arial" font-size="7" fill="#666" text-anchor="middle">1939. Sk.</text>
+  <text x="100" y="390" font-family="Arial" font-size="7" fill="#666" text-anchor="middle">20. Sk.</text>
+  <text x="200" y="270" font-family="Arial" font-size="8" fill="#FF6B35" text-anchor="middle">D200</text>
+  
+  <!-- Park Labels -->
+  <text x="135" y="470" font-family="Arial" font-size="9" fill="#228B22" text-anchor="middle">Birlikler Okulu</text>
+  <text x="135" y="485" font-family="Arial" font-size="9" fill="#228B22" text-anchor="middle">Hatıra Ormanı</text>
+  
+  <!-- Grid Pattern for Urban Areas -->
+  <defs>
+    <pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse">
+      <path d="M 10 0 L 0 0 0 10" fill="none" stroke="#e0e0e0" stroke-width="0.5"/>
+    </pattern>
+  </defs>
+  
+  <!-- Apply grid to urban areas -->
+  <rect x="60" y="100" width="280" height="350" fill="url(#grid)" opacity="0.3"/>
+  
+  <!-- Additional Details -->
+  <!-- Bus Stops -->
+  <circle cx="140" cy="300" r="4" fill="#0066CC"/>
+  <circle cx="260" cy="300" r="4" fill="#0066CC"/>
+  
+  <!-- Parking Areas -->
+  <rect x="90" y="320" width="20" height="15" fill="#FFD700" opacity="0.3"/>
+  <rect x="290" y="320" width="20" height="15" fill="#FFD700" opacity="0.3"/>
+  
+  <!-- Trees -->
+  <circle cx="70" cy="220" r="3" fill="#228B22"/>
+  <circle cx="330" cy="240" r="3" fill="#228B22"/>
+  <circle cx="110" cy="430" r="3" fill="#228B22"/>
+  <circle cx="290" cy="450" r="3" fill="#228B22"/>
+  
+  <!-- Manholes -->
+  <circle cx="200" cy="300" r="2" fill="#333"/>
+  <circle cx="120" cy="180" r="2" fill="#333"/>
+  <circle cx="280" cy="400" r="2" fill="#333"/>
+</svg> 

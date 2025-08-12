@@ -1,0 +1,1340 @@
+/* Critical CSS - Above the fold styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Optimize paint and layout */
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: #f8f9fa;
+    color: #333;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    will-change: scroll-position;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: transparent;
+    height: 100vh;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
+/* PWA Standalone Mode */
+body.standalone {
+    padding-top: 0;
+}
+
+
+
+/* Header */
+.header {
+    display: flex;
+    align-items: center;
+    padding: 12px 16px;
+    background-color: transparent;
+    gap: 12px;
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+}
+
+.back-btn {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border: none;
+    font-size: 18px;
+    color: #333;
+    padding: 8px;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: all 0.2s;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.back-btn:hover {
+    background-color: rgba(255, 255, 255, 0.95);
+}
+
+.search-container {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.search-container i {
+    position: absolute;
+    left: 12px;
+    color: #333;
+    font-size: 16px;
+    z-index: 1;
+}
+
+.search-input {
+    width: 100%;
+    padding: 12px 16px 12px 40px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    background-color: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    color: #666;
+    z-index: 1;
+}
+
+.search-input:focus {
+    outline: none;
+    background-color: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Search Suggestions */
+.search-suggestions {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+    margin-top: 8px;
+    max-height: 300px;
+    overflow-y: auto;
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: all 0.3s ease;
+}
+
+.search-suggestions.active {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.suggestion-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.suggestion-item:last-child {
+    border-bottom: none;
+}
+
+.suggestion-item:hover {
+    background-color: #f8f9fa;
+}
+
+.suggestion-item i {
+    color: #666;
+    font-size: 16px;
+    width: 20px;
+    text-align: center;
+}
+
+.suggestion-text {
+    flex: 1;
+}
+
+.suggestion-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: #333;
+    margin-bottom: 2px;
+}
+
+.suggestion-subtitle {
+    font-size: 12px;
+    color: #666;
+}
+
+/* Seçilen konum marker'ı */
+.selected-location-icon {
+    background: #007bff;
+    border: 3px solid white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(0, 123, 255, 0.3);
+    color: white;
+    font-size: 16px;
+}
+
+.selected-location-icon i {
+    color: white;
+}
+
+/* Mesafe etiketi */
+.distance-label {
+    background: transparent;
+    border: none;
+}
+
+.distance-label div {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    white-space: nowrap;
+}
+
+/* Arama önerileri iyileştirmeleri */
+.search-suggestions {
+    max-height: 300px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #007bff #f0f0f0;
+}
+
+.search-suggestions::-webkit-scrollbar {
+    width: 6px;
+}
+
+.search-suggestions::-webkit-scrollbar-track {
+    background: #f0f0f0;
+    border-radius: 3px;
+}
+
+.search-suggestions::-webkit-scrollbar-thumb {
+    background: #007bff;
+    border-radius: 3px;
+}
+
+.search-suggestions::-webkit-scrollbar-thumb:hover {
+    background: #0056b3;
+}
+
+/* Kategori başlıkları */
+.category-title {
+    background: #f8f9fa;
+    padding: 8px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #666;
+    border-bottom: 1px solid #e9ecef;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.category-title i {
+    color: #007bff;
+    font-size: 10px;
+}
+
+/* Loading animasyonu */
+.suggestion-item .fa-spinner {
+    color: #007bff;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.category-title:first-child {
+    border-top-left-radius: 12px;
+    border-top-right-radius: 12px;
+}
+
+.menu-btn {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border: none;
+    font-size: 18px;
+    color: #333;
+    padding: 8px;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    z-index: 1;
+}
+
+.menu-btn:hover {
+    background-color: rgba(255, 255, 255, 0.95);
+}
+
+.notification-badge {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    background-color: #ff0000;
+    color: white;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 10px;
+    min-width: 16px;
+    text-align: center;
+}
+
+
+
+/* Map Container */
+.map-container {
+    flex: 1;
+    position: relative;
+    background: transparent;
+    overflow: hidden;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.map {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    z-index: 0;
+}
+
+/* Leaflet harita katmanlarının z-index'ini düşür */
+.leaflet-container {
+    z-index: 0 !important;
+}
+
+.leaflet-pane {
+    z-index: 0 !important;
+}
+
+.leaflet-control {
+    z-index: 5 !important;
+}
+
+
+
+/* Vehicle Indicator - Görseldeki gibi detaylı */
+.vehicle-indicator {
+    position: absolute;
+    top: 45%;
+    left: 35%;
+    z-index: 5;
+    transform: rotate(-15deg);
+}
+
+.vehicle-icon {
+    background-color: #333;
+    color: #ffd700;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    animation: pulse 2s infinite;
+}
+
+.vehicle-marker {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 8px solid #333;
+}
+
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(1.1);
+        opacity: 0.8;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+
+
+
+
+
+
+/* Google Logo - Görseldeki konumda */
+.google-logo {
+    position: absolute;
+    bottom: 70px;
+    left: 16px;
+    z-index: 1;
+}
+
+.google-logo img {
+    height: 20px;
+    opacity: 0.7;
+}
+
+/* Location Center Button */
+.location-center-btn {
+    position: absolute;
+    bottom: 70px;
+    right: 16px;
+    width: 40px;
+    height: 40px;
+    background-color: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    cursor: pointer;
+    z-index: 5;
+    transition: all 0.2s;
+}
+
+.location-center-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.location-center-btn i {
+    color: #333;
+    font-size: 16px;
+}
+
+/* Action Buttons */
+.action-buttons {
+    padding: 20px 16px;
+    background: transparent;
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+}
+
+.action-section {
+    margin-bottom: 0;
+}
+
+.action-btn {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.primary-btn {
+    background-color: #333;
+    color: white;
+}
+
+.primary-btn:hover {
+    background-color: #444;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 20px rgba(51, 51, 51, 0.3);
+}
+
+.action-btn i {
+    font-size: 18px;
+}
+
+/* Bottom Navigation */
+.bottom-nav {
+    background-color: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    display: flex;
+    padding: 8px 0;
+    position: relative;
+    z-index: 5;
+    flex-shrink: 0;
+}
+
+.nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 8px;
+    cursor: pointer;
+    transition: color 0.2s;
+    color: #666;
+}
+
+.nav-item.active {
+    color: #007bff;
+}
+
+.nav-item.active span {
+    text-decoration: underline;
+}
+
+.nav-item i {
+    font-size: 20px;
+}
+
+.nav-item span {
+    font-size: 12px;
+    font-weight: 500;
+    text-transform: lowercase;
+}
+
+/* Dropdown Menu - Yeni ve temiz */
+.dropdown-menu {
+    position: fixed;
+    top: 70px;
+    right: 16px;
+    width: 280px;
+    background: white;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    border-radius: 16px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-20px) scale(0.95);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 999999999 !important;
+    pointer-events: none;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.dropdown-menu.active {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+}
+
+.dropdown-items {
+    padding: 12px 0;
+}
+
+.dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 20px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border-bottom: 1px solid #f0f0f0;
+    position: relative;
+}
+
+.dropdown-item:last-child {
+    border-bottom: none;
+}
+
+.dropdown-item:hover {
+    background-color: #f8f9fa;
+    transform: translateX(4px);
+}
+
+.dropdown-item:active {
+    background-color: #e9ecef;
+    transform: translateX(2px);
+}
+
+.dropdown-item i {
+    font-size: 18px;
+    color: #666;
+    width: 24px;
+    text-align: center;
+    transition: color 0.2s ease;
+}
+
+.dropdown-item span {
+    font-size: 15px;
+    font-weight: 500;
+    color: #333;
+    flex: 1;
+}
+
+.dropdown-item:hover i {
+    color: #007bff;
+}
+
+.dropdown-item:hover span {
+    color: #007bff;
+}
+
+/* Vehicle Selection Modal */
+.vehicle-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 999999999;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+}
+
+.vehicle-modal.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.modal-content {
+    background: white;
+    border-radius: 20px;
+    width: 90%;
+    max-width: 400px;
+    max-height: 80vh;
+    overflow-y: auto;
+    transform: scale(0.9);
+    transition: transform 0.3s ease;
+}
+
+.vehicle-modal.active .modal-content {
+    transform: scale(1);
+}
+
+.modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.modal-header h3 {
+    font-size: 18px;
+    font-weight: 600;
+    color: #333;
+    margin: 0;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 20px;
+    color: #666;
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 50%;
+    transition: all 0.2s ease;
+}
+
+.modal-close:hover {
+    background: #f0f0f0;
+    color: #333;
+}
+
+.vehicle-options {
+    padding: 20px 24px;
+}
+
+.vehicle-option {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+    border: 2px solid #f0f0f0;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.vehicle-option:hover {
+    border-color: #007bff;
+    background: #f8f9ff;
+}
+
+.vehicle-option.selected {
+    border-color: #007bff;
+    background: #e3f2fd;
+}
+
+.vehicle-option:last-child {
+    margin-bottom: 0;
+}
+
+.vehicle-icon {
+    width: 50px;
+    height: 50px;
+    background: #f0f0f0;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    color: #666;
+    transition: all 0.2s ease;
+}
+
+.vehicle-option:hover .vehicle-icon,
+.vehicle-option.selected .vehicle-icon {
+    background: #007bff;
+    color: white;
+}
+
+.vehicle-info {
+    flex: 1;
+}
+
+.vehicle-info h4 {
+    font-size: 16px;
+    font-weight: 600;
+    color: #333;
+    margin: 0 0 4px 0;
+}
+
+.vehicle-info p {
+    font-size: 14px;
+    color: #666;
+    margin: 0 0 8px 0;
+}
+
+.price {
+    font-size: 16px;
+    font-weight: 600;
+    color: #007bff;
+}
+
+.modal-footer {
+    display: flex;
+    gap: 12px;
+    padding: 20px 24px;
+    border-top: 1px solid #f0f0f0;
+}
+
+.btn-secondary {
+    flex: 1;
+    padding: 12px;
+    border: 2px solid #f0f0f0;
+    background: white;
+    color: #666;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-secondary:hover {
+    border-color: #ddd;
+    background: #f8f9fa;
+}
+
+.btn-primary {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    background: #007bff;
+    color: white;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-primary:hover {
+    background: #0056b3;
+}
+
+.btn-primary:disabled {
+    background: #ccc;
+    cursor: not-allowed;
+}
+
+/* Araç çağırma butonu durumları */
+.action-btn.called {
+    background-color: #28a745 !important;
+    color: white;
+    animation: pulse-green 2s infinite;
+}
+
+.action-btn.called:hover {
+    background-color: #218838 !important;
+    transform: none;
+    box-shadow: 0 4px 20px rgba(40, 167, 69, 0.3);
+}
+
+.action-btn:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+@keyframes pulse-green {
+    0% {
+        box-shadow: 0 4px 20px rgba(40, 167, 69, 0.3);
+    }
+    50% {
+        box-shadow: 0 4px 30px rgba(40, 167, 69, 0.5);
+    }
+    100% {
+        box-shadow: 0 4px 20px rgba(40, 167, 69, 0.3);
+    }
+}
+
+/* Kullanıcı konum ikonu */
+.user-location-icon {
+    background: #007bff;
+    border: 3px solid white;
+    border-radius: 50%;
+    width: 40px !important;
+    height: 40px !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 10px rgba(0, 123, 255, 0.3);
+    animation: pulse-blue 2s infinite;
+}
+
+.user-location-icon i {
+    color: white;
+    font-size: 16px;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+@keyframes pulse-blue {
+    0% {
+        box-shadow: 0 2px 10px rgba(0, 123, 255, 0.3);
+        transform: scale(1);
+    }
+    50% {
+        box-shadow: 0 4px 20px rgba(0, 123, 255, 0.5);
+        transform: scale(1.1);
+    }
+    100% {
+        box-shadow: 0 2px 10px rgba(0, 123, 255, 0.3);
+        transform: scale(1);
+    }
+}
+
+/* Gelen araç ikonu */
+.vehicle-coming-icon {
+    background: #28a745;
+    border: 2px solid white;
+    border-radius: 50%;
+    width: 30px !important;
+    height: 30px !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(40, 167, 69, 0.4);
+    animation: pulse-green 1.5s infinite;
+}
+
+.vehicle-coming-icon i {
+    color: white;
+    font-size: 14px;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+
+
+/* Toast Notifications with performance optimizations */
+.toast {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-100px);
+    background-color: #333;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 100000;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+    opacity: 0;
+    will-change: transform, opacity;
+    contain: layout style paint;
+}
+
+.toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+}
+
+.toast-content {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.toast-content span {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+/* Overlay */
+.overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.05);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+    z-index: 9990;
+}
+
+.overlay.active {
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+/* Install Prompt */
+.install-prompt {
+    position: fixed;
+    bottom: 20px;
+    left: 16px;
+    right: 16px;
+    background-color: #007bff;
+    color: white;
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 4px 20px rgba(0, 123, 255, 0.3);
+    z-index: 1001;
+    display: none;
+    animation: slideUp 0.3s ease-out;
+}
+
+.install-content {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.install-content i {
+    font-size: 20px;
+}
+
+.install-content span {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.install-btn {
+    background-color: white;
+    color: #007bff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.install-btn:hover {
+    background-color: #f8f8f8;
+}
+
+.install-close {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 50%;
+    transition: background-color 0.2s;
+}
+
+.install-close:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Login/Register Modal Styles */
+.login-modal,
+.register-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+}
+
+.login-modal.active,
+.register-modal.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.login-modal .modal-content,
+.register-modal .modal-content {
+    background: white;
+    border-radius: 12px;
+    padding: 0;
+    width: 90%;
+    max-width: 400px;
+    transform: scale(0.7);
+    transition: transform 0.3s ease;
+}
+
+.login-modal.active .modal-content,
+.register-modal.active .modal-content {
+    transform: scale(1);
+}
+
+.login-form,
+.register-form {
+    padding: 24px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 500;
+    color: #333;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid #e1e5e9;
+    border-radius: 8px;
+    font-size: 16px;
+    transition: border-color 0.3s ease;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: #007bff;
+}
+
+.form-footer {
+    text-align: center;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid #e1e5e9;
+}
+
+.form-footer a {
+    color: #007bff;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.form-footer a:hover {
+    text-decoration: underline;
+}
+
+/* Offline Indicator */
+.offline-indicator {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    background-color: #dc3545;
+    color: white;
+    padding: 8px 16px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 500;
+    z-index: 1002;
+    display: none;
+    animation: slideDown 0.3s ease-out;
+}
+
+.offline-indicator i {
+    margin-right: 8px;
+}
+
+/* Toast Notifications */
+.toast {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: #333;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    z-index: 1000;
+    animation: slideDown 0.3s ease-out;
+}
+
+.update-toast {
+    background-color: #007bff;
+}
+
+.update-content {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.update-content button {
+    background-color: white;
+    color: #007bff;
+    border: none;
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Animations */
+@keyframes slideDown {
+    from {
+        transform: translateX(-50%) translateY(-100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(-50%) translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateX(-50%) translateY(0);
+        opacity: 1;
+    }
+    to {
+        transform: translateX(-50%) translateY(-100%);
+        opacity: 0;
+    }
+}
+
+/* Responsive Design - All Screen Sizes */
+@media (max-width: 480px) {
+    .header {
+        padding: 8px 12px;
+    }
+    
+    .search-input {
+        padding: 10px 12px 10px 36px;
+        font-size: 14px;
+    }
+    
+    .action-btn {
+        padding: 14px;
+        font-size: 14px;
+    }
+    
+    .dropdown-menu {
+        width: 260px;
+        right: 12px;
+    }
+    
+    .install-prompt {
+        left: 12px;
+        right: 12px;
+        bottom: 16px;
+    }
+    
+    .google-logo {
+        bottom: 60px;
+        left: 12px;
+    }
+    
+    .location-center-btn {
+        bottom: 60px;
+        right: 12px;
+        width: 36px;
+        height: 36px;
+    }
+}
+
+/* Small phones */
+@media (max-width: 360px) {
+    .header {
+        padding: 6px 8px;
+    }
+    
+    .search-input {
+        font-size: 13px;
+        padding: 8px 12px 8px 32px;
+    }
+    
+    .action-btn {
+        padding: 12px;
+        font-size: 13px;
+    }
+    
+    .dropdown-menu {
+        width: 240px;
+        right: 8px;
+    }
+    
+    .recent-locations {
+        padding: 8px 12px;
+    }
+    
+    .location-btn {
+        padding: 6px 10px;
+        font-size: 13px;
+    }
+    
+    .bottom-nav {
+        padding: 6px 0;
+    }
+    
+    .nav-item {
+        padding: 6px;
+    }
+    
+    .nav-item i {
+        font-size: 18px;
+    }
+    
+    .nav-item span {
+        font-size: 11px;
+    }
+}
+
+/* Large phones */
+@media (min-width: 481px) and (max-width: 768px) {
+    .header {
+        padding: 16px 20px;
+    }
+    
+    .search-input {
+        font-size: 17px;
+        padding: 14px 18px 14px 44px;
+    }
+    
+    .action-btn {
+        padding: 18px;
+        font-size: 17px;
+    }
+    
+    .dropdown-menu {
+        width: 300px;
+        right: 20px;
+    }
+    
+    .recent-locations {
+        padding: 16px 20px;
+    }
+    
+    .location-btn {
+        padding: 10px 16px;
+        font-size: 15px;
+    }
+}
+
+/* Tablets */
+@media (min-width: 769px) {
+    .header {
+        padding: 20px 24px;
+    }
+    
+    .search-input {
+        font-size: 18px;
+        padding: 16px 20px 16px 48px;
+    }
+    
+    .action-btn {
+        padding: 20px;
+        font-size: 18px;
+    }
+    
+    .dropdown-menu {
+        width: 320px;
+        right: 24px;
+    }
+    
+    .recent-locations {
+        padding: 20px 24px;
+    }
+    
+    .location-btn {
+        padding: 12px 20px;
+        font-size: 16px;
+    }
+    
+    .bottom-nav {
+        padding: 12px 0;
+    }
+    
+    .nav-item {
+        padding: 12px;
+    }
+    
+    .nav-item i {
+        font-size: 24px;
+    }
+    
+    .nav-item span {
+        font-size: 14px;
+    }
+}
+
+/* PWA Specific Styles */
+@media (display-mode: standalone) {
+    body {
+        padding-top: 0;
+    }
+}
+
+/* Touch-friendly improvements */
+@media (hover: none) and (pointer: coarse) {
+    .action-btn {
+        min-height: 48px;
+    }
+    
+    .menu-btn, .close-menu-btn {
+        min-width: 44px;
+        min-height: 44px;
+    }
+    
+    .install-btn {
+        min-height: 44px;
+        padding: 12px 20px;
+    }
+    
+    .location-center-btn {
+        min-width: 44px;
+        min-height: 44px;
+    }
+} 

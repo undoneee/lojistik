@@ -1,0 +1,11 @@
+{
+    "style": "clean",
+    "language": "Kotlin",
+    "rules": [
+      "Use idiomatic Kotlin",
+      "Avoid deeply nested lambdas",
+      "Use Column/Row for layout",
+      "Use immutable state where possible"
+    ]
+  }
+  
